@@ -613,8 +613,20 @@ void process(const char *file, FILE *fp) {
 
 			// Fill the build file info
 			fprintf(fp_bld, "[image=0x%x]\n", shdr.image_paddr - spos);
-			fprintf(fp_bld, "[virtual=binary%s] bootstrap\n",
-					(shdr.flags1 & STARTUP_HDR_FLAGS1_COMPRESS_MASK) ? " +compress" : "");
+			switch(shdr.flags1 & STARTUP_HDR_FLAGS1_COMPRESS_MASK) {
+				case STARTUP_HDR_FLAGS1_COMPRESS_ZLIB:
+					fprintf(fp_bld, "[virtual=binary compress=1] bootstrap\n");
+					break;
+				case STARTUP_HDR_FLAGS1_COMPRESS_LZO:
+				        fprintf(fp_bld, "[virtual=binary compress=2] bootstrap\n");
+					break;
+				case STARTUP_HDR_FLAGS1_COMPRESS_UCL:
+					fprintf(fp_bld, "[virtual=binary compress=3] bootstrap\n");
+					break;
+				default:
+					fprintf(fp_bld, "[virtual=binary] bootstrap\n");
+					break;
+			}
 		}
 
 		// If the image is compressed we need to uncompress it into a
